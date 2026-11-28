@@ -1,0 +1,64 @@
+# Nexa Inspector
+
+Analizador de correos electrónicos sospechosos. Lee un archivo de correo exportado (`.eml`) y explica, con una puntuación de riesgo y una lista de motivos, si parece phishing o suplantación.
+
+Todo el análisis se hace en tu equipo: el correo no se envía a ningún servidor.
+
+> **Estado: versión temprana.** Es una herramienta heurística que detecta señales y patrones sospechosos. No sustituye a un antivirus ni a un entorno de análisis aislado (sandbox), y un resultado de riesgo bajo no garantiza que un correo sea seguro.
+
+## Qué detecta hoy
+
+| Regla | Puntos | Qué señala |
+|---|---|---|
+| `dominio-parecido` | 40 | El nombre visible del remitente imita al dominio con caracteres parecidos (por ejemplo `0` en lugar de `o`) |
+| `enlace-enganoso` | 35 | El texto de un enlace muestra un dominio y el destino real es otro |
+| `enlace-a-ip` | 25 | Un enlace apunta a una dirección IP en lugar de un dominio |
+| `reply-to-distinto` | 20 | Las respuestas se enviarían a un dominio distinto al del remitente |
+| `enlace-sin-cifrar` | 10 | Un enlace usa `http://` sin cifrado |
+
+La puntuación final suma los puntos de las reglas que aplican, con un máximo de 100. Cada hallazgo incluye su explicación.
+
+## Uso
+
+Necesitas [Rust](https://rustup.rs) instalado.
+
+```bash
+cargo run -p nexa-inspector -- samples/phishing-ejemplo.eml
+```
+
+Salida de ejemplo:
+
+```text
+Puntuación de riesgo: 50/100
+- [40 puntos] dominio-parecido: ...
+- [10 puntos] enlace-sin-cifrar: ...
+```
+
+## Estructura del proyecto
+
+- `crates/core`: motor de análisis (librería).
+- `crates/cli`: comando de terminal.
+- `samples/`: correos de ejemplo, ficticios, usados por las pruebas.
+
+## Pruebas
+
+```bash
+cargo test
+```
+
+## Hoja de ruta
+
+- Detección de adjuntos peligrosos.
+- Lectura de resultados SPF, DKIM y DMARC.
+- Soporte para archivos `.msg`.
+- Interfaz de escritorio para Windows, macOS y Linux.
+
+## Licencia y autoría
+
+Copyright (C) 2026 Grupo Nexa Soluciones
+
+Este programa es software libre: puedes redistribuirlo y modificarlo bajo los términos de la Licencia Pública General de GNU, versión 3 o posterior, publicada por la Free Software Foundation. Se distribuye sin ninguna garantía. Consulta el archivo [LICENSE](LICENSE).
+
+## Contribuciones
+
+El código es abierto para que cualquiera pueda usarlo y auditarlo. Antes de aceptar aportes externos se publicará el acuerdo de colaboración (`CONTRIBUTING.md`).
