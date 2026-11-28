@@ -1,3 +1,6 @@
+// Nexa Inspector
+// Copyright (C) 2026 Grupo Nexa Soluciones
+// SPDX-License-Identifier: GPL-3.0-or-later
 use crate::{Hallazgo, Remitente};
 
 fn normalizar(texto: &str) -> String {
