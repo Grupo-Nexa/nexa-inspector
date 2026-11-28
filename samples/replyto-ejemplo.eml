@@ -1,0 +1,10 @@
+From: "Facturacion" <cobros@empresa.example>
+Reply-To: pagos@otro-dominio.example
+To: usuario@correo.example
+Subject: Factura pendiente de pago
+Date: Sat, 28 Nov 2026 10:00:00 -0600
+Message-ID: <pqr678@empresa.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Adjuntamos el detalle de tu factura pendiente.

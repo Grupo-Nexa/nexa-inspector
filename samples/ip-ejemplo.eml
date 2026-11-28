@@ -1,0 +1,9 @@
+From: "Soporte" <soporte@servicio.example>
+To: usuario@correo.example
+Subject: Confirma tu identidad
+Date: Sat, 28 Nov 2026 10:00:00 -0600
+Message-ID: <ghi789@servicio.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Confirma tus datos aqui: http://203.0.113.7/verificar

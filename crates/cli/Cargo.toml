@@ -1,0 +1,7 @@
+[package]
+name = "nexa-inspector"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+nexa-inspector-core = { version = "0.1.0", path = "../core" }

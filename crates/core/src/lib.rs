@@ -1,0 +1,82 @@
+mod reglas;
+
+use mail_parser::MessageParser;
+
+#[derive(Debug)]
+pub struct Remitente {
+    pub nombre: Option<String>,
+    pub direccion: Option<String>,
+}
+
+#[derive(Debug)]
+pub struct Hallazgo {
+    pub regla: &'static str,
+    pub puntos: u32,
+    pub detalle: String,
+}
+
+#[derive(Debug)]
+pub struct Resumen {
+    pub asunto: Option<String>,
+    pub de: Option<Remitente>,
+    pub urls: Vec<String>,
+    pub hallazgos: Vec<Hallazgo>,
+    pub puntuacion: u32,
+}
+
+pub fn analizar(contenido: &[u8]) -> Result<Resumen, String> {
+    let mensaje = MessageParser::default()
+        .parse(contenido)
+        .ok_or("No se pudo leer el correo")?;
+
+    let de = mensaje
+        .from()
+        .and_then(|lista| lista.mailboxes().next())
+        .map(|m| Remitente {
+            nombre: m.name().map(str::to_string),
+            direccion: m.address().map(str::to_string),
+        });
+
+    let mut texto = String::new();
+    for cuerpo in mensaje.text_bodies() {
+        texto.push_str(&cuerpo.to_string());
+        texto.push('\n');
+    }
+    let mut html = String::new();
+    for parte in mensaje.html_body() {
+        if let Some(t) = parte.text() {
+            html.push_str(&t.to_string());
+            html.push('\n');
+        }
+    }
+    texto.push_str(&html);
+    let urls = reglas::extraer_urls(&texto);
+
+    let mut hallazgos = Vec::new();
+
+    let reply_to = mensaje
+        .reply_to()
+        .and_then(|lista| lista.mailboxes().next())
+        .and_then(|m| m.address().map(str::to_string));
+
+    if let Some(remitente) = &de {
+        if let Some(h) = reglas::dominio_parecido_al_nombre(remitente) {
+            hallazgos.push(h);
+        }
+        if let Some(h) = reglas::reply_to_distinto(remitente, reply_to.as_deref()) {
+            hallazgos.push(h);
+        }
+    }
+    hallazgos.extend(reglas::revisar_enlaces(&urls));
+    hallazgos.extend(reglas::enlaces_enganosos(&html));
+
+    let puntuacion = hallazgos.iter().map(|h| h.puntos).sum::<u32>().min(100);
+
+    Ok(Resumen {
+        asunto: mensaje.subject().map(|s| s.to_string()),
+        de,
+        urls,
+        hallazgos,
+        puntuacion,
+    })
+}

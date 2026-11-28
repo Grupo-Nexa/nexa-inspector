@@ -1,0 +1,58 @@
+use nexa_inspector_core::{analizar, Resumen};
+use std::fs;
+use std::path::Path;
+
+fn analizar_muestra(archivo: &str) -> Resumen {
+    let ruta = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../samples")
+        .join(archivo);
+    let contenido = fs::read(&ruta)
+        .unwrap_or_else(|e| panic!("No se pudo leer {}: {e}", ruta.display()));
+    analizar(&contenido).expect("el correo debe poder analizarse")
+}
+
+fn reglas(r: &Resumen) -> Vec<&'static str> {
+    r.hallazgos.iter().map(|h| h.regla).collect()
+}
+
+#[test]
+fn legitimo_texto_no_tiene_hallazgos() {
+    let r = analizar_muestra("legitimo-ejemplo.eml");
+    assert_eq!(r.puntuacion, 0);
+    assert!(r.hallazgos.is_empty());
+}
+
+#[test]
+fn legitimo_html_no_tiene_hallazgos() {
+    let r = analizar_muestra("legitimo-html-ejemplo.eml");
+    assert_eq!(r.puntuacion, 0);
+    assert!(r.hallazgos.is_empty());
+}
+
+#[test]
+fn phishing_detecta_dominio_parecido_y_enlace_sin_cifrar() {
+    let r = analizar_muestra("phishing-ejemplo.eml");
+    assert_eq!(r.puntuacion, 50);
+    assert_eq!(reglas(&r), vec!["dominio-parecido", "enlace-sin-cifrar"]);
+}
+
+#[test]
+fn enlace_a_ip_se_detecta() {
+    let r = analizar_muestra("ip-ejemplo.eml");
+    assert_eq!(r.puntuacion, 35);
+    assert_eq!(reglas(&r), vec!["enlace-sin-cifrar", "enlace-a-ip"]);
+}
+
+#[test]
+fn enlace_enganoso_se_detecta() {
+    let r = analizar_muestra("enganoso-ejemplo.eml");
+    assert_eq!(r.puntuacion, 35);
+    assert_eq!(reglas(&r), vec!["enlace-enganoso"]);
+}
+
+#[test]
+fn reply_to_distinto_se_detecta() {
+    let r = analizar_muestra("replyto-ejemplo.eml");
+    assert_eq!(r.puntuacion, 20);
+    assert_eq!(reglas(&r), vec!["reply-to-distinto"]);
+}

@@ -1,0 +1,9 @@
+From: "Banco Seguro" <soporte@bancoseguro.example>
+To: usuario@correo.example
+Subject: Revisa tu cuenta
+Date: Sat, 28 Nov 2026 10:00:00 -0600
+Message-ID: <jkl012@bancoseguro.example>
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+
+<html><body><p>Revisa tu cuenta en <a href="https://login-verificacion.example/entrar">www.bancoseguro.example</a></p></body></html>

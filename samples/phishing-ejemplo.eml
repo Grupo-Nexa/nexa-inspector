@@ -1,0 +1,10 @@
+From: "Banco Seguro" <soporte@banc0-seguro.example>
+To: usuario@correo.example
+Subject: Urgente: verifica tu cuenta ahora
+Date: Sat, 28 Nov 2026 10:00:00 -0600
+Message-ID: <abc123@banc0-seguro.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Tu cuenta sera bloqueada. Ingresa aqui para verificarla:
+http://banc0-seguro.example/login
