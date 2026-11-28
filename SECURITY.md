@@ -6,7 +6,7 @@ Nexa Inspector es una herramienta de seguridad, así que nos tomamos en serio lo
 
 **No abras un *issue* público.** Usa el reporte privado de GitHub:
 
-1. Entra a la pestaña **Security** de este repositorio.
+1. Entra a la pestaña **Security and quality** de este repositorio.
 2. Pulsa **Report a vulnerability**.
 3. Describe el problema.
 
