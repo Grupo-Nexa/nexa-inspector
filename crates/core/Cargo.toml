@@ -2,6 +2,9 @@
 name = "nexa-inspector-core"
 version = "0.1.0"
 edition = "2024"
+authors.workspace = true
+license.workspace = true
+description = "Motor de análisis de correos de Nexa Inspector"
 
 [dependencies]
 mail-parser = "1.0.2"

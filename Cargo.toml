@@ -1,3 +1,7 @@
 [workspace]
 resolver = "2"
 members = ["crates/*"]
+
+[workspace.package]
+authors = ["Grupo Nexa Soluciones"]
+license = "GPL-3.0-or-later"
