@@ -72,3 +72,22 @@ fn adjunto_pdf_legitimo_no_tiene_hallazgos() {
     assert_eq!(r.puntuacion, 0);
     assert!(r.hallazgos.is_empty());
 }
+#[test]
+fn fallos_de_autenticacion_se_detectan_y_se_ignora_la_cabecera_falsa() {
+    let r = analizar_muestra("autenticacion-fallo-ejemplo.eml");
+    assert_eq!(r.puntuacion, 70);
+    assert_eq!(reglas(&r), vec!["dmarc-fallo", "spf-softfail", "dkim-fallo"]);
+}
+
+#[test]
+fn autenticacion_correcta_no_tiene_hallazgos() {
+    let r = analizar_muestra("autenticacion-ok-ejemplo.eml");
+    assert_eq!(r.puntuacion, 0);
+    assert!(r.hallazgos.is_empty());
+}
+#[test]
+fn correo_de_marketing_legitimo_no_genera_falsas_alarmas() {
+    let r = analizar_muestra("marketing-legitimo-ejemplo.eml");
+    assert_eq!(r.puntuacion, 0);
+    assert!(r.hallazgos.is_empty());
+}

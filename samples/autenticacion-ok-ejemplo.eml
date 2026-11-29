@@ -1,0 +1,13 @@
+Authentication-Results: mx.receptor.example;
+       dkim=pass header.i=@banco.example header.s=sel1;
+       spf=pass (receptor.example: domain of soporte@banco.example designates 203.0.113.9 as permitted sender) smtp.mailfrom=soporte@banco.example;
+       dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=banco.example
+From: "Banco" <soporte@banco.example>
+To: usuario@correo.example
+Subject: Tu estado de cuenta
+Date: Sat, 28 Nov 2026 10:00:00 -0600
+Message-ID: <bcd890@banco.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Mensaje de prueba.

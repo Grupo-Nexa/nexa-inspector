@@ -19,8 +19,18 @@ Todo el análisis se hace en tu equipo: el correo no se envía a ningún servido
 | `adjunto-doble-extension` | 30 | El adjunto aparenta ser un documento pero termina en otra extensión (`factura.pdf.exe`) |
 | `adjunto-macros` | 25 | Documento de Office que puede contener macros (`.docm`, `.xlsm`...) |
 | `adjunto-html` | 20 | Archivo HTML adjunto |
+| `dmarc-fallo` | 35 | El servidor receptor reporta que el correo falló DMARC |
+| `spf-fallo` | 25 | El servidor receptor reporta SPF fallido |
+| `spf-softfail` | 15 | El servidor receptor reporta SPF con fallo suave |
+| `dkim-fallo` | 20 | La firma DKIM no es válida y ninguna otra firma pasó |
 
 La puntuación final suma los puntos de las reglas que aplican, con un máximo de 100. Cada hallazgo incluye su explicación.
+
+## Limitaciones conocidas
+
+- **Los resultados de SPF, DKIM y DMARC se leen, no se verifican.** Nexa Inspector toma el resultado que anotó el servidor receptor en la primera cabecera `Authentication-Results` y no hace consultas DNS propias. Si el archivo no trae esa cabecera, esas reglas no se evalúan, y eso no hace al correo sospechoso por sí mismo.
+- **Los adjuntos se evalúan por su nombre**, no por su contenido real, y un atacante puede ponerles cualquier nombre.
+- **Puede haber falsos positivos.** Por ejemplo, algunos servicios de correo masivo usan dominios de rastreo distintos al que muestran en el texto de sus enlaces.
 
 ## Uso
 
@@ -53,7 +63,7 @@ cargo test
 ## Hoja de ruta
 
 - Detección de adjuntos por su contenido real, no solo por su nombre.
-- Lectura de resultados SPF, DKIM y DMARC.
+- Verificación propia de SPF, DKIM y DMARC mediante consultas DNS.
 - Soporte para archivos `.msg`.
 - Interfaz de escritorio para Windows, macOS y Linux.
 

@@ -54,8 +54,12 @@ pub fn analizar(contenido: &[u8]) -> Result<Resumen, String> {
             html.push('\n');
         }
     }
-    texto.push_str(&html);
-    let urls = reglas::extraer_urls(&texto);
+    let mut urls = reglas::extraer_urls(&texto);
+    for u in reglas::extraer_hrefs(&html) {
+        if !urls.contains(&u) {
+            urls.push(u);
+        }
+    }
 
     let mut hallazgos = Vec::new();
 
@@ -80,6 +84,8 @@ pub fn analizar(contenido: &[u8]) -> Result<Resumen, String> {
         .filter_map(|p| p.attachment_name().map(|n| n.to_string()))
         .collect();
     hallazgos.extend(reglas::revisar_adjuntos(&adjuntos));
+        let cabecera_auth = reglas::primera_authentication_results(contenido);
+    hallazgos.extend(reglas::revisar_autenticacion(cabecera_auth.as_deref()));
 
     let puntuacion = hallazgos.iter().map(|h| h.puntos).sum::<u32>().min(100);
 

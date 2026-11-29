@@ -155,6 +155,23 @@ fn quitar_etiquetas(html: &str) -> String {
     salida
 }
 
+fn parece_dominio(texto: &str) -> bool {
+    let partes: Vec<&str> = texto.split('.').collect();
+    if partes.len() < 2 {
+        return false;
+    }
+    let tld = partes[partes.len() - 1];
+    if tld.len() < 2 || !tld.chars().all(|c| c.is_ascii_alphabetic()) {
+        return false;
+    }
+    partes.iter().all(|p| {
+        !p.is_empty()
+            && !p.starts_with('-')
+            && !p.ends_with('-')
+            && p.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+    })
+}
+
 fn host_visible(texto: &str) -> Option<String> {
     let t = texto.trim();
     if t.is_empty() || t.contains(char::is_whitespace) {
@@ -169,8 +186,11 @@ fn host_visible(texto: &str) -> Option<String> {
             .to_string()
     };
     let host = host.to_lowercase();
+    let host = host
+        .trim_end_matches(|c: char| matches!(c, '.' | ',' | ';' | ':' | '!' | '?'))
+        .to_string();
     let host = host.strip_prefix("www.").unwrap_or(&host).to_string();
-    if host.contains('.') {
+    if parece_dominio(&host) {
         Some(host)
     } else {
         None
@@ -328,4 +348,149 @@ pub fn revisar_adjuntos(nombres: &[String]) -> Vec<Hallazgo> {
     }
 
     hallazgos
+}
+const PREFIJO_AUTH: &str = "authentication-results:";
+
+fn es_auth_results(linea: &str) -> bool {
+    linea
+        .get(..PREFIJO_AUTH.len())
+        .map(|p| p.eq_ignore_ascii_case(PREFIJO_AUTH))
+        .unwrap_or(false)
+}
+
+/// Devuelve la primera cabecera Authentication-Results (la más reciente, añadida
+/// por el último servidor receptor), con sus líneas ya unidas en una sola.
+pub fn primera_authentication_results(contenido: &[u8]) -> Option<String> {
+    let texto = String::from_utf8_lossy(contenido);
+    let mut actual: Option<String> = None;
+
+    for linea in texto.lines() {
+        if linea.is_empty() {
+            break;
+        }
+        if linea.starts_with(' ') || linea.starts_with('\t') {
+            if let Some(a) = actual.as_mut() {
+                a.push(' ');
+                a.push_str(linea.trim());
+            }
+            continue;
+        }
+        if let Some(a) = actual.take() {
+            if es_auth_results(&a) {
+                return Some(a);
+            }
+        }
+        actual = Some(linea.to_string());
+    }
+
+    actual.filter(|a| es_auth_results(a))
+}
+
+fn resultados_de(cabecera: &str, metodo: &str) -> Vec<String> {
+    let minus = cabecera.to_lowercase();
+    let patron = format!("{metodo}=");
+    let mut resultados = Vec::new();
+    let mut desde = 0;
+
+    while let Some(pos) = minus[desde..].find(&patron) {
+        let ini = desde + pos;
+        let tras = ini + patron.len();
+        let limpio = minus[..ini]
+            .chars()
+            .next_back()
+            .map(|c| c.is_whitespace() || c == ';')
+            .unwrap_or(true);
+        if limpio {
+            let valor: String = minus[tras..]
+                .chars()
+                .take_while(|c| c.is_ascii_alphabetic())
+                .collect();
+            if !valor.is_empty() {
+                resultados.push(valor);
+            }
+        }
+        desde = tras;
+    }
+
+    resultados
+}
+
+fn servidor_receptor(cabecera: &str) -> &str {
+    cabecera[PREFIJO_AUTH.len()..]
+        .split(';')
+        .next()
+        .unwrap_or("")
+        .split_whitespace()
+        .next()
+        .unwrap_or("desconocido")
+}
+
+pub fn revisar_autenticacion(cabecera: Option<&str>) -> Vec<Hallazgo> {
+    let Some(c) = cabecera else {
+        return Vec::new();
+    };
+    let servidor = servidor_receptor(c);
+    let mut hallazgos = Vec::new();
+
+    if resultados_de(c, "dmarc").iter().any(|r| r == "fail") {
+        hallazgos.push(Hallazgo {
+            regla: "dmarc-fallo",
+            puntos: 35,
+            detalle: format!(
+                "El servidor receptor ({servidor}) reporta que el correo falló la verificación DMARC: el remitente podría estar suplantado"
+            ),
+        });
+    }
+
+    let spf = resultados_de(c, "spf");
+    if spf.iter().any(|r| r == "fail") {
+        hallazgos.push(Hallazgo {
+            regla: "spf-fallo",
+            puntos: 25,
+            detalle: format!(
+                "El servidor receptor ({servidor}) reporta SPF fallido: el correo no salió de un servidor autorizado por el dominio"
+            ),
+        });
+    } else if spf.iter().any(|r| r == "softfail") {
+        hallazgos.push(Hallazgo {
+            regla: "spf-softfail",
+            puntos: 15,
+            detalle: format!(
+                "El servidor receptor ({servidor}) reporta SPF con fallo suave: el servidor de origen no está claramente autorizado"
+            ),
+        });
+    }
+
+    let dkim = resultados_de(c, "dkim");
+    if dkim.iter().any(|r| r == "fail") && !dkim.iter().any(|r| r == "pass") {
+        hallazgos.push(Hallazgo {
+            regla: "dkim-fallo",
+            puntos: 20,
+            detalle: format!(
+                "El servidor receptor ({servidor}) reporta que la firma DKIM no es válida: el contenido pudo alterarse o el remitente no es quien dice"
+            ),
+        });
+    }
+
+    hallazgos
+}
+pub fn extraer_hrefs(html: &str) -> Vec<String> {
+    let minus = html.to_ascii_lowercase();
+    let mut urls: Vec<String> = Vec::new();
+    let mut pos = 0;
+
+    while let Some(rel) = minus[pos..].find("<a ") {
+        let ini = pos + rel;
+        let Some(fin_rel) = minus[ini..].find('>') else { break };
+        let fin = ini + fin_rel;
+        if let Some(href) = atributo_href(&html[ini..fin]) {
+            let es_web = href.starts_with("http://") || href.starts_with("https://");
+            if es_web && !urls.iter().any(|u| u == href) {
+                urls.push(href.to_string());
+            }
+        }
+        pos = fin + 1;
+    }
+
+    urls
 }

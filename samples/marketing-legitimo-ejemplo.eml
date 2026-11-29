@@ -1,0 +1,17 @@
+Authentication-Results: mx.receptor.example;
+       dkim=pass header.i=@empresa.example header.s=sel1;
+       spf=pass smtp.mailfrom=bounce@aviso.empresa.example;
+       dmarc=pass header.from=empresa.example
+From: "Empresa" <promos@aviso.empresa.example>
+To: usuario@correo.example
+Subject: Novedades del mes
+Date: Sat, 28 Nov 2026 10:00:00 -0600
+Message-ID: <efg123@aviso.empresa.example>
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html><body>
+<p>Consulta los detalles <a href="https://click.aviso.empresa.example/abc">aqu&iacute;.</a></p>
+<p>Visita <a href="https://click.aviso.empresa.example/def">empresa.example.</a></p>
+</body></html>

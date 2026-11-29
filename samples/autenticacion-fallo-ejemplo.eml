@@ -1,0 +1,14 @@
+Authentication-Results: mx.receptor.example;
+       dkim=fail header.i=@banco.example header.s=sel1;
+       spf=softfail (receptor.example: domain of transitioning soporte@banco.example does not designate 203.0.113.9 as permitted sender) smtp.mailfrom=soporte@banco.example;
+       dmarc=fail (p=REJECT sp=REJECT dis=NONE) header.from=banco.example
+From: "Banco" <soporte@banco.example>
+To: usuario@correo.example
+Subject: Aviso importante
+Date: Sat, 28 Nov 2026 10:00:00 -0600
+Message-ID: <yza567@banco.example>
+Authentication-Results: mx.falso.example; dmarc=pass; spf=pass; dkim=pass
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Mensaje de prueba.
