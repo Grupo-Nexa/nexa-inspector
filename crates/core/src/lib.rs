@@ -78,6 +78,9 @@ pub fn analizar(contenido: &[u8]) -> Result<Resumen, String> {
     }
     hallazgos.extend(reglas::revisar_enlaces(&urls));
     hallazgos.extend(reglas::enlaces_enganosos(&html));
+        if let Some(h) = reglas::enlaces_a_servicios_abiertos(&urls) {
+        hallazgos.push(h);
+    }
 
     let adjuntos: Vec<String> = mensaje
         .attachments()

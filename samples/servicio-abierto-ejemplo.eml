@@ -1,0 +1,14 @@
+Authentication-Results: mx.receptor.example;
+       dkim=pass header.i=@fundacion-ejemplo.example header.s=sel1;
+       spf=none smtp.mailfrom=oficina@fundacion-ejemplo.example;
+       dmarc=pass header.from=fundacion-ejemplo.example
+From: "Fundacion Ejemplo" <oficina@fundacion-ejemplo.example>
+To: usuario@correo.example
+Subject: Gracias por su consulta (respuesta automatica)
+Date: Sat, 28 Nov 2026 10:00:00 -0600
+Message-ID: <hij456@fundacion-ejemplo.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Hemos recibido su consulta. Consulte los detalles aqui:
+https://telegra.ph/ejemplo-de-prueba

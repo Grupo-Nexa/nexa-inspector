@@ -91,3 +91,9 @@ fn correo_de_marketing_legitimo_no_genera_falsas_alarmas() {
     assert_eq!(r.puntuacion, 0);
     assert!(r.hallazgos.is_empty());
 }
+#[test]
+fn enlace_a_servicio_abierto_se_detecta_aunque_la_autenticacion_pase() {
+    let r = analizar_muestra("servicio-abierto-ejemplo.eml");
+    assert_eq!(r.puntuacion, 20);
+    assert_eq!(reglas(&r), vec!["enlace-servicio-abierto"]);
+}

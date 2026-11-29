@@ -494,3 +494,37 @@ pub fn extraer_hrefs(html: &str) -> Vec<String> {
 
     urls
 }
+const SERVICIOS_ABIERTOS: &[&str] = &[
+    // Publicación gratuita y anónima de páginas y texto
+    "telegra.ph", "graph.org", "pastebin.com", "paste.ee", "rentry.co",
+    // Acortadores de enlaces
+    "bit.ly", "tinyurl.com", "is.gd", "cutt.ly", "rb.gy", "t.ly", "shorturl.at", "s.id",
+    "ow.ly", "buff.ly",
+];
+
+pub fn enlaces_a_servicios_abiertos(urls: &[String]) -> Option<Hallazgo> {
+    let mut encontrados: Vec<String> = Vec::new();
+
+    for u in urls {
+        let host = host_de(u).to_lowercase();
+        let coincide = SERVICIOS_ABIERTOS
+            .iter()
+            .any(|s| host == *s || host.ends_with(&format!(".{s}")));
+        if coincide && !encontrados.contains(&host) {
+            encontrados.push(host);
+        }
+    }
+
+    if encontrados.is_empty() {
+        return None;
+    }
+
+    Some(Hallazgo {
+        regla: "enlace-servicio-abierto",
+        puntos: 20,
+        detalle: format!(
+            "Enlace(s) a servicios donde cualquiera puede publicar contenido o que ocultan el destino real: {}",
+            encontrados.join(", ")
+        ),
+    })
+}

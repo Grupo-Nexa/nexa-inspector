@@ -23,6 +23,7 @@ Todo el análisis se hace en tu equipo: el correo no se envía a ningún servido
 | `spf-fallo` | 25 | El servidor receptor reporta SPF fallido |
 | `spf-softfail` | 15 | El servidor receptor reporta SPF con fallo suave |
 | `dkim-fallo` | 20 | La firma DKIM no es válida y ninguna otra firma pasó |
+| `enlace-servicio-abierto` | 20 | Enlace a un servicio donde cualquiera puede publicar contenido, o a un acortador que oculta el destino |
 
 La puntuación final suma los puntos de las reglas que aplican, con un máximo de 100. Cada hallazgo incluye su explicación.
 
@@ -31,6 +32,7 @@ La puntuación final suma los puntos de las reglas que aplican, con un máximo d
 - **Los resultados de SPF, DKIM y DMARC se leen, no se verifican.** Nexa Inspector toma el resultado que anotó el servidor receptor en la primera cabecera `Authentication-Results` y no hace consultas DNS propias. Si el archivo no trae esa cabecera, esas reglas no se evalúan, y eso no hace al correo sospechoso por sí mismo.
 - **Los adjuntos se evalúan por su nombre**, no por su contenido real, y un atacante puede ponerles cualquier nombre.
 - **Puede haber falsos positivos.** Por ejemplo, algunos servicios de correo masivo usan dominios de rastreo distintos al que muestran en el texto de sus enlaces.
+- **Pasar SPF, DKIM y DMARC no significa que un correo sea legítimo.** Solo indica que viene de quien dice venir. Un atacante puede enviar desde un dominio propio, o desde una cuenta o servidor comprometido, y pasar todas las verificaciones.
 
 ## Uso
 
