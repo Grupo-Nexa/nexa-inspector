@@ -1,7 +1,12 @@
 // Nexa Inspector
 // Copyright (C) 2026 Grupo Nexa Soluciones
 // SPDX-License-Identifier: GPL-3.0-or-later
+
 use crate::{Hallazgo, Remitente};
+
+// ---------------------------------------------------------------------------
+// Remitente: nombre visible que imita al dominio
+// ---------------------------------------------------------------------------
 
 fn normalizar(texto: &str) -> String {
     texto
@@ -49,6 +54,11 @@ pub fn dominio_parecido_al_nombre(r: &Remitente) -> Option<Hallazgo> {
         None
     }
 }
+
+// ---------------------------------------------------------------------------
+// Enlaces: extracción de URL y reglas básicas (sin cifrar, a IP)
+// ---------------------------------------------------------------------------
+
 fn buscar_inicio(texto: &str) -> Option<usize> {
     match (texto.find("http://"), texto.find("https://")) {
         (Some(a), Some(b)) => Some(a.min(b)),
@@ -123,6 +133,10 @@ pub fn revisar_enlaces(urls: &[String]) -> Vec<Hallazgo> {
 
     hallazgos
 }
+
+// ---------------------------------------------------------------------------
+// Enlaces engañosos: el texto visible muestra un dominio y el destino es otro
+// ---------------------------------------------------------------------------
 
 fn atributo_href(etiqueta: &str) -> Option<&str> {
     let minus = etiqueta.to_ascii_lowercase();
@@ -238,6 +252,73 @@ pub fn enlaces_enganosos(html: &str) -> Vec<Hallazgo> {
         }]
     }
 }
+
+/// Extrae los destinos reales de los enlaces `<a href="...">` de un HTML.
+pub fn extraer_hrefs(html: &str) -> Vec<String> {
+    let minus = html.to_ascii_lowercase();
+    let mut urls: Vec<String> = Vec::new();
+    let mut pos = 0;
+
+    while let Some(rel) = minus[pos..].find("<a ") {
+        let ini = pos + rel;
+        let Some(fin_rel) = minus[ini..].find('>') else { break };
+        let fin = ini + fin_rel;
+        if let Some(href) = atributo_href(&html[ini..fin]) {
+            let href = href.replace("&amp;", "&");
+            let es_web = href.starts_with("http://") || href.starts_with("https://");
+            if es_web && !urls.contains(&href) {
+                urls.push(href);
+            }
+        }
+        pos = fin + 1;
+    }
+
+    urls
+}
+
+// ---------------------------------------------------------------------------
+// Enlaces a servicios abiertos (publicación anónima y acortadores)
+// ---------------------------------------------------------------------------
+
+const SERVICIOS_ABIERTOS: &[&str] = &[
+    // Publicación gratuita y anónima de páginas y texto
+    "telegra.ph", "graph.org", "pastebin.com", "paste.ee", "rentry.co",
+    // Acortadores de enlaces
+    "bit.ly", "tinyurl.com", "is.gd", "cutt.ly", "rb.gy", "t.ly", "shorturl.at", "s.id",
+    "ow.ly", "buff.ly",
+];
+
+pub fn enlaces_a_servicios_abiertos(urls: &[String]) -> Option<Hallazgo> {
+    let mut encontrados: Vec<String> = Vec::new();
+
+    for u in urls {
+        let host = host_de(u).to_lowercase();
+        let coincide = SERVICIOS_ABIERTOS
+            .iter()
+            .any(|s| host == *s || host.ends_with(&format!(".{s}")));
+        if coincide && !encontrados.contains(&host) {
+            encontrados.push(host);
+        }
+    }
+
+    if encontrados.is_empty() {
+        return None;
+    }
+
+    Some(Hallazgo {
+        regla: "enlace-servicio-abierto",
+        puntos: 20,
+        detalle: format!(
+            "Enlace(s) a servicios donde cualquiera puede publicar contenido o que ocultan el destino real: {}",
+            encontrados.join(", ")
+        ),
+    })
+}
+
+// ---------------------------------------------------------------------------
+// Reply-To de otro dominio
+// ---------------------------------------------------------------------------
+
 pub fn reply_to_distinto(de: &Remitente, reply_to: Option<&str>) -> Option<Hallazgo> {
     let origen = de.direccion.as_deref()?.rsplit('@').next()?.to_lowercase();
     let respuesta = reply_to?;
@@ -258,6 +339,11 @@ pub fn reply_to_distinto(de: &Remitente, reply_to: Option<&str>) -> Option<Halla
         ),
     })
 }
+
+// ---------------------------------------------------------------------------
+// Adjuntos peligrosos (por nombre)
+// ---------------------------------------------------------------------------
+
 const EXT_PELIGROSAS: &[&str] = &[
     "exe", "scr", "bat", "cmd", "com", "pif", "js", "jse", "vbs", "vbe", "wsf", "wsh", "ps1",
     "msi", "jar", "lnk", "hta", "cpl", "reg", "dll", "iso", "img",
@@ -349,6 +435,11 @@ pub fn revisar_adjuntos(nombres: &[String]) -> Vec<Hallazgo> {
 
     hallazgos
 }
+
+// ---------------------------------------------------------------------------
+// Autenticación: SPF, DKIM y DMARC leídos de Authentication-Results
+// ---------------------------------------------------------------------------
+
 const PREFIJO_AUTH: &str = "authentication-results:";
 
 fn es_auth_results(linea: &str) -> bool {
@@ -473,58 +564,4 @@ pub fn revisar_autenticacion(cabecera: Option<&str>) -> Vec<Hallazgo> {
     }
 
     hallazgos
-}
-pub fn extraer_hrefs(html: &str) -> Vec<String> {
-    let minus = html.to_ascii_lowercase();
-    let mut urls: Vec<String> = Vec::new();
-    let mut pos = 0;
-
-    while let Some(rel) = minus[pos..].find("<a ") {
-        let ini = pos + rel;
-        let Some(fin_rel) = minus[ini..].find('>') else { break };
-        let fin = ini + fin_rel;
-        if let Some(href) = atributo_href(&html[ini..fin]) {
-            let es_web = href.starts_with("http://") || href.starts_with("https://");
-            if es_web && !urls.iter().any(|u| u == href) {
-                urls.push(href.to_string());
-            }
-        }
-        pos = fin + 1;
-    }
-
-    urls
-}
-const SERVICIOS_ABIERTOS: &[&str] = &[
-    // Publicación gratuita y anónima de páginas y texto
-    "telegra.ph", "graph.org", "pastebin.com", "paste.ee", "rentry.co",
-    // Acortadores de enlaces
-    "bit.ly", "tinyurl.com", "is.gd", "cutt.ly", "rb.gy", "t.ly", "shorturl.at", "s.id",
-    "ow.ly", "buff.ly",
-];
-
-pub fn enlaces_a_servicios_abiertos(urls: &[String]) -> Option<Hallazgo> {
-    let mut encontrados: Vec<String> = Vec::new();
-
-    for u in urls {
-        let host = host_de(u).to_lowercase();
-        let coincide = SERVICIOS_ABIERTOS
-            .iter()
-            .any(|s| host == *s || host.ends_with(&format!(".{s}")));
-        if coincide && !encontrados.contains(&host) {
-            encontrados.push(host);
-        }
-    }
-
-    if encontrados.is_empty() {
-        return None;
-    }
-
-    Some(Hallazgo {
-        regla: "enlace-servicio-abierto",
-        puntos: 20,
-        detalle: format!(
-            "Enlace(s) a servicios donde cualquiera puede publicar contenido o que ocultan el destino real: {}",
-            encontrados.join(", ")
-        ),
-    })
 }
