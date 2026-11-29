@@ -1,6 +1,7 @@
 // Nexa Inspector
 // Copyright (C) 2026 Grupo Nexa Soluciones
 // SPDX-License-Identifier: GPL-3.0-or-later
+
 mod reglas;
 
 use mail_parser::MessageParser;
@@ -23,6 +24,7 @@ pub struct Resumen {
     pub asunto: Option<String>,
     pub de: Option<Remitente>,
     pub urls: Vec<String>,
+    pub adjuntos: Vec<String>,
     pub hallazgos: Vec<Hallazgo>,
     pub puntuacion: u32,
 }
@@ -73,12 +75,19 @@ pub fn analizar(contenido: &[u8]) -> Result<Resumen, String> {
     hallazgos.extend(reglas::revisar_enlaces(&urls));
     hallazgos.extend(reglas::enlaces_enganosos(&html));
 
+    let adjuntos: Vec<String> = mensaje
+        .attachments()
+        .filter_map(|p| p.attachment_name().map(|n| n.to_string()))
+        .collect();
+    hallazgos.extend(reglas::revisar_adjuntos(&adjuntos));
+
     let puntuacion = hallazgos.iter().map(|h| h.puntos).sum::<u32>().min(100);
 
     Ok(Resumen {
         asunto: mensaje.subject().map(|s| s.to_string()),
         de,
         urls,
+        adjuntos,
         hallazgos,
         puntuacion,
     })

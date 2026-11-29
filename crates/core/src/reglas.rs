@@ -238,3 +238,94 @@ pub fn reply_to_distinto(de: &Remitente, reply_to: Option<&str>) -> Option<Halla
         ),
     })
 }
+const EXT_PELIGROSAS: &[&str] = &[
+    "exe", "scr", "bat", "cmd", "com", "pif", "js", "jse", "vbs", "vbe", "wsf", "wsh", "ps1",
+    "msi", "jar", "lnk", "hta", "cpl", "reg", "dll", "iso", "img",
+];
+const EXT_MACROS: &[&str] = &["docm", "xlsm", "pptm", "dotm", "xlam"];
+const EXT_HTML: &[&str] = &["html", "htm", "shtml", "xhtml"];
+const EXT_DOCUMENTO: &[&str] = &[
+    "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "rtf", "jpg", "jpeg", "png", "gif",
+];
+
+fn ultimas_extensiones(nombre: &str) -> (Option<String>, Option<String>) {
+    let minusculas = nombre.trim().to_lowercase();
+    let partes: Vec<&str> = minusculas.split('.').collect();
+    if partes.len() < 2 {
+        return (None, None);
+    }
+    let ultima = partes[partes.len() - 1].trim().to_string();
+    let penultima = if partes.len() >= 3 {
+        Some(partes[partes.len() - 2].trim().to_string())
+    } else {
+        None
+    };
+    (Some(ultima), penultima)
+}
+
+pub fn revisar_adjuntos(nombres: &[String]) -> Vec<Hallazgo> {
+    let mut peligrosos: Vec<&str> = Vec::new();
+    let mut dobles: Vec<&str> = Vec::new();
+    let mut con_macros: Vec<&str> = Vec::new();
+    let mut htmls: Vec<&str> = Vec::new();
+
+    for nombre in nombres {
+        let (ultima, penultima) = ultimas_extensiones(nombre);
+        let Some(ultima) = ultima else { continue };
+
+        if EXT_PELIGROSAS.contains(&ultima.as_str()) {
+            peligrosos.push(nombre.as_str());
+            if let Some(p) = &penultima {
+                if EXT_DOCUMENTO.contains(&p.as_str()) {
+                    dobles.push(nombre.as_str());
+                }
+            }
+        } else if EXT_MACROS.contains(&ultima.as_str()) {
+            con_macros.push(nombre.as_str());
+        } else if EXT_HTML.contains(&ultima.as_str()) {
+            htmls.push(nombre.as_str());
+        }
+    }
+
+    let mut hallazgos = Vec::new();
+
+    if !peligrosos.is_empty() {
+        hallazgos.push(Hallazgo {
+            regla: "adjunto-peligroso",
+            puntos: 40,
+            detalle: format!(
+                "Adjunto(s) ejecutable(s) o script(s): {}",
+                peligrosos.join(", ")
+            ),
+        });
+    }
+    if !dobles.is_empty() {
+        hallazgos.push(Hallazgo {
+            regla: "adjunto-doble-extension",
+            puntos: 30,
+            detalle: format!(
+                "Adjunto(s) que aparentan ser un documento pero terminan en otra extensión: {}",
+                dobles.join(", ")
+            ),
+        });
+    }
+    if !con_macros.is_empty() {
+        hallazgos.push(Hallazgo {
+            regla: "adjunto-macros",
+            puntos: 25,
+            detalle: format!(
+                "Documento(s) de Office que pueden contener macros: {}",
+                con_macros.join(", ")
+            ),
+        });
+    }
+    if !htmls.is_empty() {
+        hallazgos.push(Hallazgo {
+            regla: "adjunto-html",
+            puntos: 20,
+            detalle: format!("Archivo(s) HTML adjunto(s): {}", htmls.join(", ")),
+        });
+    }
+
+    hallazgos
+}

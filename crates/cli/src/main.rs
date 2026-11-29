@@ -34,6 +34,11 @@ fn main() {
                 println!("  {u}");
             }
             println!();
+            println!("Adjuntos encontrados: {}", r.adjuntos.len());
+            for a in &r.adjuntos {
+                println!("  {a}");
+            }
+            println!();
             println!("Puntuación de riesgo: {}/100", r.puntuacion);
             for h in r.hallazgos {
                 println!("- [{} puntos] {}: {}", h.puntos, h.regla, h.detalle);

@@ -1,0 +1,19 @@
+From: "Banco Seguro" <soporte@bancoseguro.example>
+To: usuario@correo.example
+Subject: Tu estado de cuenta
+Date: Sat, 28 Nov 2026 10:00:00 -0600
+Message-ID: <vwx234@bancoseguro.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="limite456"
+
+--limite456
+Content-Type: text/plain; charset=UTF-8
+
+Adjuntamos tu estado de cuenta.
+--limite456
+Content-Type: application/pdf; name="estado-de-cuenta.pdf"
+Content-Disposition: attachment; filename="estado-de-cuenta.pdf"
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjQK
+--limite456--

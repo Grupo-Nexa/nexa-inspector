@@ -1,0 +1,19 @@
+From: "Facturacion" <cobros@empresa.example>
+To: usuario@correo.example
+Subject: Factura adjunta
+Date: Sat, 28 Nov 2026 10:00:00 -0600
+Message-ID: <stu901@empresa.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="limite123"
+
+--limite123
+Content-Type: text/plain; charset=UTF-8
+
+Adjuntamos tu factura.
+--limite123
+Content-Type: application/octet-stream; name="factura.pdf.exe"
+Content-Disposition: attachment; filename="factura.pdf.exe"
+Content-Transfer-Encoding: base64
+
+SG9sYQ==
+--limite123--

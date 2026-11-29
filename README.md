@@ -15,6 +15,10 @@ Todo el análisis se hace en tu equipo: el correo no se envía a ningún servido
 | `enlace-a-ip` | 25 | Un enlace apunta a una dirección IP en lugar de un dominio |
 | `reply-to-distinto` | 20 | Las respuestas se enviarían a un dominio distinto al del remitente |
 | `enlace-sin-cifrar` | 10 | Un enlace usa `http://` sin cifrado |
+| `adjunto-peligroso` | 40 | Adjunto ejecutable o script (`.exe`, `.js`, `.vbs`, `.lnk`, `.iso`...), según su nombre |
+| `adjunto-doble-extension` | 30 | El adjunto aparenta ser un documento pero termina en otra extensión (`factura.pdf.exe`) |
+| `adjunto-macros` | 25 | Documento de Office que puede contener macros (`.docm`, `.xlsm`...) |
+| `adjunto-html` | 20 | Archivo HTML adjunto |
 
 La puntuación final suma los puntos de las reglas que aplican, con un máximo de 100. Cada hallazgo incluye su explicación.
 
@@ -48,7 +52,7 @@ cargo test
 
 ## Hoja de ruta
 
-- Detección de adjuntos peligrosos.
+- Detección de adjuntos por su contenido real, no solo por su nombre.
 - Lectura de resultados SPF, DKIM y DMARC.
 - Soporte para archivos `.msg`.
 - Interfaz de escritorio para Windows, macOS y Linux.

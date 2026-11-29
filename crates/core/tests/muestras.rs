@@ -59,3 +59,16 @@ fn reply_to_distinto_se_detecta() {
     assert_eq!(r.puntuacion, 20);
     assert_eq!(reglas(&r), vec!["reply-to-distinto"]);
 }
+#[test]
+fn adjunto_con_doble_extension_se_detecta() {
+    let r = analizar_muestra("adjunto-doble-extension-ejemplo.eml");
+    assert_eq!(r.puntuacion, 70);
+    assert_eq!(reglas(&r), vec!["adjunto-peligroso", "adjunto-doble-extension"]);
+}
+
+#[test]
+fn adjunto_pdf_legitimo_no_tiene_hallazgos() {
+    let r = analizar_muestra("adjunto-pdf-legitimo-ejemplo.eml");
+    assert_eq!(r.puntuacion, 0);
+    assert!(r.hallazgos.is_empty());
+}
