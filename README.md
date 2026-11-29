@@ -44,6 +44,7 @@ La puntuación se traduce a un veredicto. Los umbrales son una primera propuesta
 - **Los adjuntos se evalúan por su nombre**, no por su contenido real, y un atacante puede ponerles cualquier nombre.
 - **Puede haber falsos positivos.** Por ejemplo, algunos servicios de correo masivo usan dominios de rastreo distintos al que muestran en el texto de sus enlaces.
 - **Pasar SPF, DKIM y DMARC no significa que un correo sea legítimo.** Solo indica que viene de quien dice venir. Un atacante puede enviar desde un dominio propio, o desde una cuenta o servidor comprometido, y pasar todas las verificaciones.
+- **No es un filtro de spam.** Nexa Inspector mide indicios de suplantación y de phishing. Un correo publicitario no deseado, pero auténtico, puede salir sin señales de riesgo.
 
 ## Uso
 
