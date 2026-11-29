@@ -1,6 +1,7 @@
 // Nexa Inspector
 // Copyright (C) 2026 Grupo Nexa Soluciones
 // SPDX-License-Identifier: GPL-3.0-or-later
+
 use nexa_inspector_core::analizar;
 use std::{env, fs, process};
 
@@ -40,6 +41,8 @@ fn main() {
             }
             println!();
             println!("Puntuación de riesgo: {}/100", r.puntuacion);
+            println!("Veredicto: {}", r.veredicto.etiqueta());
+            println!("{}", r.veredicto.mensaje());
             for h in r.hallazgos {
                 println!("- [{} puntos] {}: {}", h.puntos, h.regla, h.detalle);
             }

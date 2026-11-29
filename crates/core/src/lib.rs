@@ -19,6 +19,52 @@ pub struct Hallazgo {
     pub detalle: String,
 }
 
+/// Lectura en palabras de la puntuación de riesgo.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Veredicto {
+    SinSenales,
+    Bajo,
+    Medio,
+    Alto,
+}
+
+impl Veredicto {
+    pub fn desde_puntuacion(puntuacion: u32) -> Self {
+        match puntuacion {
+            0..=14 => Veredicto::SinSenales,
+            15..=39 => Veredicto::Bajo,
+            40..=69 => Veredicto::Medio,
+            _ => Veredicto::Alto,
+        }
+    }
+
+    pub fn etiqueta(&self) -> &'static str {
+        match self {
+            Veredicto::SinSenales => "Sin señales de riesgo",
+            Veredicto::Bajo => "Riesgo bajo",
+            Veredicto::Medio => "Riesgo medio",
+            Veredicto::Alto => "Riesgo alto",
+        }
+    }
+
+    pub fn mensaje(&self) -> &'static str {
+        match self {
+            Veredicto::SinSenales => {
+                "No se encontraron indicios, pero eso no garantiza que el correo sea seguro."
+            }
+            Veredicto::Bajo => {
+                "Hay señales menores. Revisa el remitente antes de pulsar enlaces."
+            }
+            Veredicto::Medio => {
+                "Hay señales claras de posible suplantación o engaño. No pulses enlaces ni abras adjuntos."
+            }
+            Veredicto::Alto => {
+                "Probable phishing o malware. No interactúes con el mensaje."
+            }
+        }
+    }
+}
+
 #[derive(Debug)]
 pub struct Resumen {
     pub asunto: Option<String>,
@@ -27,6 +73,7 @@ pub struct Resumen {
     pub adjuntos: Vec<String>,
     pub hallazgos: Vec<Hallazgo>,
     pub puntuacion: u32,
+    pub veredicto: Veredicto,
 }
 
 pub fn analizar(contenido: &[u8]) -> Result<Resumen, String> {
@@ -54,6 +101,7 @@ pub fn analizar(contenido: &[u8]) -> Result<Resumen, String> {
             html.push('\n');
         }
     }
+
     let mut urls = reglas::extraer_urls(&texto);
     for u in reglas::extraer_hrefs(&html) {
         if !urls.contains(&u) {
@@ -76,9 +124,10 @@ pub fn analizar(contenido: &[u8]) -> Result<Resumen, String> {
             hallazgos.push(h);
         }
     }
+
     hallazgos.extend(reglas::revisar_enlaces(&urls));
     hallazgos.extend(reglas::enlaces_enganosos(&html));
-        if let Some(h) = reglas::enlaces_a_servicios_abiertos(&urls) {
+    if let Some(h) = reglas::enlaces_a_servicios_abiertos(&urls) {
         hallazgos.push(h);
     }
 
@@ -87,10 +136,12 @@ pub fn analizar(contenido: &[u8]) -> Result<Resumen, String> {
         .filter_map(|p| p.attachment_name().map(|n| n.to_string()))
         .collect();
     hallazgos.extend(reglas::revisar_adjuntos(&adjuntos));
-        let cabecera_auth = reglas::primera_authentication_results(contenido);
+
+    let cabecera_auth = reglas::primera_authentication_results(contenido);
     hallazgos.extend(reglas::revisar_autenticacion(cabecera_auth.as_deref()));
 
     let puntuacion = hallazgos.iter().map(|h| h.puntos).sum::<u32>().min(100);
+    let veredicto = Veredicto::desde_puntuacion(puntuacion);
 
     Ok(Resumen {
         asunto: mensaje.subject().map(|s| s.to_string()),
@@ -99,5 +150,6 @@ pub fn analizar(contenido: &[u8]) -> Result<Resumen, String> {
         adjuntos,
         hallazgos,
         puntuacion,
+        veredicto,
     })
 }

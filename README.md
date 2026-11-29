@@ -27,6 +27,17 @@ Todo el análisis se hace en tu equipo: el correo no se envía a ningún servido
 
 La puntuación final suma los puntos de las reglas que aplican, con un máximo de 100. Cada hallazgo incluye su explicación.
 
+## Cómo se lee el resultado
+
+La puntuación se traduce a un veredicto. Los umbrales son una primera propuesta y se ajustarán con más correos reales.
+
+| Puntuación | Veredicto | Qué significa |
+|---|---|---|
+| 0 a 14 | Sin señales de riesgo | No se encontraron indicios, pero eso no garantiza que el correo sea seguro |
+| 15 a 39 | Riesgo bajo | Hay señales menores; revisa el remitente antes de pulsar enlaces |
+| 40 a 69 | Riesgo medio | Hay señales claras de posible suplantación o engaño; no pulses enlaces ni abras adjuntos |
+| 70 a 100 | Riesgo alto | Probable phishing o malware; no interactúes con el mensaje |
+
 ## Limitaciones conocidas
 
 - **Los resultados de SPF, DKIM y DMARC se leen, no se verifican.** Nexa Inspector toma el resultado que anotó el servidor receptor en la primera cabecera `Authentication-Results` y no hace consultas DNS propias. Si el archivo no trae esa cabecera, esas reglas no se evalúan, y eso no hace al correo sospechoso por sí mismo.

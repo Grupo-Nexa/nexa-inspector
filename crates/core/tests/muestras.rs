@@ -1,7 +1,8 @@
 // Nexa Inspector
 // Copyright (C) 2026 Grupo Nexa Soluciones
 // SPDX-License-Identifier: GPL-3.0-or-later
-use nexa_inspector_core::{analizar, Resumen};
+
+use nexa_inspector_core::{analizar, Resumen, Veredicto};
 use std::fs;
 use std::path::Path;
 
@@ -59,6 +60,7 @@ fn reply_to_distinto_se_detecta() {
     assert_eq!(r.puntuacion, 20);
     assert_eq!(reglas(&r), vec!["reply-to-distinto"]);
 }
+
 #[test]
 fn adjunto_con_doble_extension_se_detecta() {
     let r = analizar_muestra("adjunto-doble-extension-ejemplo.eml");
@@ -72,6 +74,7 @@ fn adjunto_pdf_legitimo_no_tiene_hallazgos() {
     assert_eq!(r.puntuacion, 0);
     assert!(r.hallazgos.is_empty());
 }
+
 #[test]
 fn fallos_de_autenticacion_se_detectan_y_se_ignora_la_cabecera_falsa() {
     let r = analizar_muestra("autenticacion-fallo-ejemplo.eml");
@@ -85,15 +88,49 @@ fn autenticacion_correcta_no_tiene_hallazgos() {
     assert_eq!(r.puntuacion, 0);
     assert!(r.hallazgos.is_empty());
 }
+
 #[test]
 fn correo_de_marketing_legitimo_no_genera_falsas_alarmas() {
     let r = analizar_muestra("marketing-legitimo-ejemplo.eml");
     assert_eq!(r.puntuacion, 0);
     assert!(r.hallazgos.is_empty());
 }
+
 #[test]
 fn enlace_a_servicio_abierto_se_detecta_aunque_la_autenticacion_pase() {
     let r = analizar_muestra("servicio-abierto-ejemplo.eml");
     assert_eq!(r.puntuacion, 20);
     assert_eq!(reglas(&r), vec!["enlace-servicio-abierto"]);
+}
+
+#[test]
+fn los_umbrales_del_veredicto_son_los_esperados() {
+    assert_eq!(Veredicto::desde_puntuacion(0), Veredicto::SinSenales);
+    assert_eq!(Veredicto::desde_puntuacion(14), Veredicto::SinSenales);
+    assert_eq!(Veredicto::desde_puntuacion(15), Veredicto::Bajo);
+    assert_eq!(Veredicto::desde_puntuacion(39), Veredicto::Bajo);
+    assert_eq!(Veredicto::desde_puntuacion(40), Veredicto::Medio);
+    assert_eq!(Veredicto::desde_puntuacion(69), Veredicto::Medio);
+    assert_eq!(Veredicto::desde_puntuacion(70), Veredicto::Alto);
+    assert_eq!(Veredicto::desde_puntuacion(100), Veredicto::Alto);
+}
+
+#[test]
+fn el_veredicto_de_las_muestras_es_coherente() {
+    assert_eq!(
+        analizar_muestra("legitimo-ejemplo.eml").veredicto,
+        Veredicto::SinSenales
+    );
+    assert_eq!(
+        analizar_muestra("servicio-abierto-ejemplo.eml").veredicto,
+        Veredicto::Bajo
+    );
+    assert_eq!(
+        analizar_muestra("phishing-ejemplo.eml").veredicto,
+        Veredicto::Medio
+    );
+    assert_eq!(
+        analizar_muestra("autenticacion-fallo-ejemplo.eml").veredicto,
+        Veredicto::Alto
+    );
 }
