@@ -38,6 +38,16 @@ impl Veredicto {
         }
     }
 
+    /// Identificador estable para programas (no cambia aunque cambie el texto).
+    pub fn codigo(&self) -> &'static str {
+        match self {
+            Veredicto::SinSenales => "sin_senales",
+            Veredicto::Bajo => "bajo",
+            Veredicto::Medio => "medio",
+            Veredicto::Alto => "alto",
+        }
+    }
+
     pub fn etiqueta(&self) -> &'static str {
         match self {
             Veredicto::SinSenales => "Sin señales de riesgo",
@@ -74,6 +84,47 @@ pub struct Resumen {
     pub hallazgos: Vec<Hallazgo>,
     pub puntuacion: u32,
     pub veredicto: Veredicto,
+}
+
+impl Resumen {
+    /// Resultado completo en JSON, pensado para que otros programas lo lean.
+    pub fn a_json(&self) -> String {
+        let hallazgos: Vec<serde_json::Value> = self
+            .hallazgos
+            .iter()
+            .map(|h| {
+                serde_json::json!({
+                    "regla": h.regla,
+                    "puntos": h.puntos,
+                    "detalle": h.detalle,
+                })
+            })
+            .collect();
+
+        let remitente = self.de.as_ref().map(|d| {
+            serde_json::json!({
+                "nombre": d.nombre,
+                "direccion": d.direccion,
+            })
+        });
+
+        let valor = serde_json::json!({
+            "version_formato": 1,
+            "asunto": self.asunto,
+            "remitente": remitente,
+            "enlaces": self.urls,
+            "adjuntos": self.adjuntos,
+            "puntuacion": self.puntuacion,
+            "veredicto": {
+                "nivel": self.veredicto.codigo(),
+                "etiqueta": self.veredicto.etiqueta(),
+                "mensaje": self.veredicto.mensaje(),
+            },
+            "hallazgos": hallazgos,
+        });
+
+        serde_json::to_string_pretty(&valor).unwrap_or_default()
+    }
 }
 
 pub fn analizar(contenido: &[u8]) -> Result<Resumen, String> {

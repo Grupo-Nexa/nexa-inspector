@@ -62,6 +62,14 @@ Puntuación de riesgo: 50/100
 - [10 puntos] enlace-sin-cifrar: ...
 ```
 
+Para obtener el resultado en JSON (por ejemplo, para usarlo desde otro programa):
+
+```bash
+cargo run -p nexa-inspector -- --json samples/phishing-ejemplo.eml
+```
+
+El JSON incluye `version_formato`, `veredicto.nivel` (`sin_senales`, `bajo`, `medio` o `alto`), la lista de `hallazgos` y los `enlaces` completos. Ten en cuenta que los enlaces completos pueden contener datos personales (por ejemplo, identificadores de baja de suscripción); trátalos con cuidado antes de compartir el resultado.
+
 ## Estructura del proyecto
 
 - `crates/core`: motor de análisis (librería).

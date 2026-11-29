@@ -5,11 +5,22 @@
 use nexa_inspector_core::analizar;
 use std::{env, fs, process};
 
+const USO: &str = "Uso: nexa-inspector [--json] <archivo.eml>";
+
 fn main() {
-    let ruta = match env::args().nth(1) {
-        Some(r) => r,
+    let args: Vec<String> = env::args().skip(1).collect();
+
+    if let Some(desconocida) = args.iter().find(|a| a.starts_with("--") && *a != "--json") {
+        eprintln!("Opción desconocida: {desconocida}");
+        eprintln!("{USO}");
+        process::exit(1);
+    }
+
+    let quiere_json = args.iter().any(|a| a == "--json");
+    let ruta = match args.iter().find(|a| !a.starts_with("--")) {
+        Some(r) => r.clone(),
         None => {
-            eprintln!("Uso: nexa-inspector <archivo.eml>");
+            eprintln!("{USO}");
             process::exit(1);
         }
     };
@@ -24,6 +35,11 @@ fn main() {
 
     match analizar(&contenido) {
         Ok(r) => {
+            if quiere_json {
+                println!("{}", r.a_json());
+                return;
+            }
+
             println!("Asunto: {}", r.asunto.unwrap_or_default());
             if let Some(de) = r.de {
                 println!("Nombre visible: {}", de.nombre.unwrap_or_default());

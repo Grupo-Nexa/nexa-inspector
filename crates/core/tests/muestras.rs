@@ -134,3 +134,17 @@ fn el_veredicto_de_las_muestras_es_coherente() {
         Veredicto::Alto
     );
 }
+#[test]
+fn la_salida_json_es_valida_y_tiene_la_estructura_esperada() {
+    let r = analizar_muestra("phishing-ejemplo.eml");
+    let json: serde_json::Value =
+        serde_json::from_str(&r.a_json()).expect("la salida debe ser JSON válido");
+
+    assert_eq!(json["version_formato"], 1);
+    assert_eq!(json["puntuacion"], 50);
+    assert_eq!(json["veredicto"]["nivel"], "medio");
+    assert_eq!(json["remitente"]["nombre"], "Banco Seguro");
+    assert_eq!(json["hallazgos"].as_array().map(|a| a.len()), Some(2));
+    assert_eq!(json["hallazgos"][0]["regla"], "dominio-parecido");
+    assert!(json["adjuntos"].as_array().map(|a| a.is_empty()).unwrap_or(false));
+}
