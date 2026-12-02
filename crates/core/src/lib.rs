@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Grupo Nexa Soluciones
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+mod msg;
 mod reglas;
 
 use mail_parser::MessageParser;
@@ -127,7 +128,18 @@ impl Resumen {
     }
 }
 
+/// Punto de entrada: reconoce el formato por el contenido del archivo
+/// (.msg de Outlook o .eml) y analiza el correo.
 pub fn analizar(contenido: &[u8]) -> Result<Resumen, String> {
+    if msg::es_msg(contenido) {
+        let convertido = msg::leer_msg(contenido)?;
+        analizar_eml(&convertido.eml, convertido.adjuntos)
+    } else {
+        analizar_eml(contenido, Vec::new())
+    }
+}
+
+fn analizar_eml(contenido: &[u8], adjuntos_extra: Vec<String>) -> Result<Resumen, String> {
     let mensaje = MessageParser::default()
         .parse(contenido)
         .ok_or("No se pudo leer el correo")?;
@@ -182,10 +194,11 @@ pub fn analizar(contenido: &[u8]) -> Result<Resumen, String> {
         hallazgos.push(h);
     }
 
-    let adjuntos: Vec<String> = mensaje
+    let mut adjuntos: Vec<String> = mensaje
         .attachments()
         .filter_map(|p| p.attachment_name().map(|n| n.to_string()))
         .collect();
+    adjuntos.extend(adjuntos_extra);
     hallazgos.extend(reglas::revisar_adjuntos(&adjuntos));
 
     let cabecera_auth = reglas::primera_authentication_results(contenido);

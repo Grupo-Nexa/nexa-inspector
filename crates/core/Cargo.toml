@@ -8,4 +8,5 @@ description = "Motor de análisis de correos de Nexa Inspector"
 
 [dependencies]
 mail-parser = "1.0.2"
+msg_parser = "0.3.6"
 serde_json = "1.0.154"
