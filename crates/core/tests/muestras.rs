@@ -148,3 +148,32 @@ fn la_salida_json_es_valida_y_tiene_la_estructura_esperada() {
     assert_eq!(json["hallazgos"][0]["regla"], "dominio-parecido");
     assert!(json["adjuntos"].as_array().map(|a| a.is_empty()).unwrap_or(false));
 }
+#[test]
+fn autenticacion_ausente_se_detecta() {
+    let r = analizar_muestra("autenticacion-ausente-ejemplo.eml");
+    assert_eq!(r.puntuacion, 25);
+    assert_eq!(reglas(&r), vec!["autenticacion-ausente"]);
+}
+
+#[test]
+fn dominio_de_remitente_invalido_se_detecta() {
+    let r = analizar_muestra("dominio-invalido-ejemplo.eml");
+    assert_eq!(r.puntuacion, 30);
+    assert_eq!(reglas(&r), vec!["dominio-remitente-invalido"]);
+}
+
+#[test]
+fn una_campana_de_phishing_completa_llega_a_riesgo_alto() {
+    let r = analizar_muestra("phishing-campana-ejemplo.eml");
+    assert_eq!(r.puntuacion, 85);
+    assert_eq!(
+        reglas(&r),
+        vec![
+            "reply-to-distinto",
+            "enlace-sin-cifrar",
+            "autenticacion-ausente",
+            "dominio-remitente-invalido"
+        ]
+    );
+    assert_eq!(r.veredicto, Veredicto::Alto);
+}

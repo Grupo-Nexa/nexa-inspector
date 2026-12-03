@@ -1,0 +1,17 @@
+Received: from envio.ejemplo.example (203.0.113.50) by mx.receptor.example
+ with Microsoft SMTP Server id 15.21.569.11; Sat, 31 Oct 2026 21:26:28 +0000
+Authentication-Results: mx.receptor.example 1; spf=none (sender IP is
+ 203.0.113.50) smtp.helo=envio.ejemplo.example; dkim=none (message not signed)
+ header.d=none;dmarc=none action=none
+ header.from=--abc123.ejemplo-falso.example;
+From: "Alerta de seguridad" <no-reply@--abc123.ejemplo-falso.example>
+Reply-To: respuestas@servicio-ejemplo.example
+To: usuario@correo.example
+Subject: Aviso importante sobre su cuenta
+Date: Sat, 31 Oct 2026 21:26:28 +0000
+Message-ID: <tuv789@envio.ejemplo.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Su cuenta sera cancelada. Verifique sus datos aqui:
+http://tienda-ejemplo.example/cl/123/456

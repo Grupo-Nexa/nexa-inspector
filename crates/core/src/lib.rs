@@ -203,6 +203,14 @@ fn analizar_eml(contenido: &[u8], adjuntos_extra: Vec<String>) -> Result<Resumen
 
     let cabecera_auth = reglas::primera_authentication_results(contenido);
     hallazgos.extend(reglas::revisar_autenticacion(cabecera_auth.as_deref()));
+        if let Some(h) = reglas::autenticacion_ausente(cabecera_auth.as_deref()) {
+        hallazgos.push(h);
+    }
+    if let Some(remitente) = &de {
+        if let Some(h) = reglas::dominio_remitente_invalido(remitente) {
+            hallazgos.push(h);
+        }
+    }
 
     let puntuacion = hallazgos.iter().map(|h| h.puntos).sum::<u32>().min(100);
     let veredicto = Veredicto::desde_puntuacion(puntuacion);

@@ -24,6 +24,8 @@ Todo el análisis se hace en tu equipo: el correo no se envía a ningún servido
 | `spf-softfail` | 15 | El servidor receptor reporta SPF con fallo suave |
 | `dkim-fallo` | 20 | La firma DKIM no es válida y ninguna otra firma pasó |
 | `enlace-servicio-abierto` | 20 | Enlace a un servicio donde cualquiera puede publicar contenido, o a un acortador que oculta el destino |
+| `autenticacion-ausente` | 25 | SPF, DKIM y DMARC aparecen como `none` a la vez |
+| `dominio-remitente-invalido` | 30 | El dominio del remitente no es válido (por ejemplo, una parte que empieza con guion) |
 
 La puntuación final suma los puntos de las reglas que aplican, con un máximo de 100. Cada hallazgo incluye su explicación.
 
@@ -45,6 +47,7 @@ La puntuación se traduce a un veredicto. Los umbrales son una primera propuesta
 - **Puede haber falsos positivos.** Por ejemplo, algunos servicios de correo masivo usan dominios de rastreo distintos al que muestran en el texto de sus enlaces.
 - **Pasar SPF, DKIM y DMARC no significa que un correo sea legítimo.** Solo indica que viene de quien dice venir. Un atacante puede enviar desde un dominio propio, o desde una cuenta o servidor comprometido, y pasar todas las verificaciones.
 - **No es un filtro de spam.** Nexa Inspector mide indicios de suplantación y de phishing. Un correo publicitario no deseado, pero auténtico, puede salir sin señales de riesgo.
+- **`autenticacion-ausente` puede marcar a remitentes legítimos pequeños** que nunca configuraron SPF, DKIM ni DMARC.
 
 ## Uso
 

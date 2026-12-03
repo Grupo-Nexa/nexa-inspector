@@ -565,3 +565,52 @@ pub fn revisar_autenticacion(cabecera: Option<&str>) -> Vec<Hallazgo> {
 
     hallazgos
 }
+// ---------------------------------------------------------------------------
+// Sin autenticación y dominio de remitente inválido
+// ---------------------------------------------------------------------------
+
+/// SPF, DKIM y DMARC en "none" a la vez: el servidor receptor no pudo
+/// verificar al remitente por ningún medio.
+pub fn autenticacion_ausente(cabecera: Option<&str>) -> Option<Hallazgo> {
+    let c = cabecera?;
+    let todos_none = |metodo: &str| {
+        let r = resultados_de(c, metodo);
+        !r.is_empty() && r.iter().all(|v| v == "none")
+    };
+
+    if todos_none("spf") && todos_none("dkim") && todos_none("dmarc") {
+        Some(Hallazgo {
+            regla: "autenticacion-ausente",
+            puntos: 25,
+            detalle: format!(
+                "El servidor receptor ({}) no pudo verificar al remitente: SPF, DKIM y DMARC aparecen como \"none\". Los remitentes legítimos suelen tener al menos uno",
+                servidor_receptor(c)
+            ),
+        })
+    } else {
+        None
+    }
+}
+
+/// El dominio del remitente no es válido: una parte vacía o que empieza o
+/// termina con guion. Los remitentes legítimos no usan dominios así.
+pub fn dominio_remitente_invalido(r: &Remitente) -> Option<Hallazgo> {
+    let direccion = r.direccion.as_deref()?;
+    let (_, dominio) = direccion.rsplit_once('@')?;
+
+    let invalido = dominio
+        .split('.')
+        .any(|parte| parte.is_empty() || parte.starts_with('-') || parte.ends_with('-'));
+
+    if invalido {
+        Some(Hallazgo {
+            regla: "dominio-remitente-invalido",
+            puntos: 30,
+            detalle: format!(
+                "El dominio del remitente (\"{dominio}\") no es válido: alguna de sus partes está vacía o empieza o termina con guion"
+            ),
+        })
+    } else {
+        None
+    }
+}
