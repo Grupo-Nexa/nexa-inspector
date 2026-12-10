@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = ["crates/*"]
+exclude = ["apps"]
 
 [workspace.package]
 authors = ["Grupo Nexa Soluciones"]
