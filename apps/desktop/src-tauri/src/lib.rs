@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::fs;
+use tauri_plugin_dialog::DialogExt;
 
 // Tamaño máximo de archivo que se acepta analizar (50 MiB).
 // Evita que un archivo enorme agote la memoria del equipo.
@@ -37,11 +38,32 @@ async fn analizar_archivo(ruta: String) -> Result<String, String> {
         .map_err(|e| format!("El análisis se interrumpió: {e}"))?
 }
 
+// Abre el selector de archivos del sistema y devuelve la ruta elegida,
+// o nada si la persona cancela.
+#[tauri::command]
+async fn elegir_archivo(app: tauri::AppHandle) -> Result<Option<String>, String> {
+    let elegido = app
+        .dialog()
+        .file()
+        .add_filter("Correos", &["eml", "msg"])
+        .blocking_pick_file();
+
+    match elegido {
+        None => Ok(None),
+        Some(ruta) => {
+            let ruta = ruta
+                .into_path()
+                .map_err(|e| format!("No se pudo leer la ruta elegida: {e}"))?;
+            Ok(Some(ruta.to_string_lossy().into_owned()))
+        }
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![analizar_archivo])
+        .plugin(tauri_plugin_dialog::init())
+        .invoke_handler(tauri::generate_handler![analizar_archivo, elegir_archivo])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

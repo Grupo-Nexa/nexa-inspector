@@ -379,5 +379,13 @@ async function iniciar() {
     mostrarError("No se pudo activar la zona para soltar archivos.");
   }
 }
-
+document.querySelector<HTMLButtonElement>("#elegir")!.addEventListener("click", async () => {
+  if (ocupado) return;
+  try {
+    const ruta = await invoke<string | null>("elegir_archivo");
+    if (ruta) void analizar(ruta);
+  } catch (e) {
+    mostrarError(typeof e === "string" ? e : "No se pudo abrir el selector de archivos.");
+  }
+});
 void iniciar();
