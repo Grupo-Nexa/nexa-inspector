@@ -1,0 +1,74 @@
+name: App
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/**"
+      - "crates/**"
+      - ".github/workflows/app.yml"
+  pull_request:
+    paths:
+      - "apps/**"
+      - "crates/**"
+      - ".github/workflows/app.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  compilar:
+    name: compilar (${{ matrix.nombre }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nombre: linux, os: ubuntu-latest, objetivo: "" }
+          - { nombre: windows, os: windows-latest, objetivo: "" }
+          - { nombre: macos-apple-silicon, os: macos-latest, objetivo: "" }
+          - { nombre: macos-intel, os: macos-latest, objetivo: x86_64-apple-darwin }
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Instalar pnpm
+        run: npm install --global pnpm@11.18.0
+
+      - name: Instalar las librerías de Tauri en Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+
+      - name: Instalar Rust estable
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: Agregar el objetivo Intel
+        if: matrix.objetivo != ''
+        run: rustup target add ${{ matrix.objetivo }}
+
+      - name: Instalar las dependencias de la pantalla
+        run: pnpm install --frozen-lockfile
+
+      - name: Compilar la aplicación
+        if: matrix.objetivo == ''
+        run: pnpm tauri build --no-bundle
+
+      - name: Compilar la aplicación para Intel
+        if: matrix.objetivo != ''
+        run: pnpm tauri build --no-bundle --target ${{ matrix.objetivo }}
+
+      - name: Ejecutar las pruebas de la aplicación
+        if: matrix.objetivo == ''
+        run: cargo test --manifest-path src-tauri/Cargo.toml
