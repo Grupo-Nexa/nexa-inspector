@@ -1,43 +1,47 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <link rel="stylesheet" href="/src/styles.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tauri App</title>
+    <meta name="color-scheme" content="light dark" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <title>Nexa Inspector</title>
     <script type="module" src="/src/main.ts" defer></script>
   </head>
 
-  <body>
-    <main class="container">
-      <h1>Welcome to Tauri</h1>
+  <body
+    class="bg-white text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100"
+  >
+    <main class="mx-auto max-w-3xl px-6 py-8">
+      <header class="mb-6 flex items-start justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-semibold tracking-tight">Nexa Inspector</h1>
+          <p class="text-sm text-slate-600 dark:text-slate-400">
+            Analiza un correo sospechoso sin salir de tu equipo.
+          </p>
+        </div>
+        <div id="tema" class="flex gap-1" role="group" aria-label="Tema"></div>
+      </header>
 
-      <div class="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/src/assets/vite.svg" class="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img
-            src="/src/assets/tauri.svg"
-            class="logo tauri"
-            alt="Tauri logo"
-          />
-        </a>
-        <a href="https://www.typescriptlang.org/docs" target="_blank">
-          <img
-            src="/src/assets/typescript.svg"
-            class="logo typescript"
-            alt="typescript logo"
-          />
-        </a>
-      </div>
-      <p>Click on the Tauri logo to learn more about the framework</p>
+      <section
+        id="zona"
+        class="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-10 text-center transition-colors dark:border-slate-700 dark:bg-slate-900/50"
+      >
+        <p class="text-lg font-medium">Suelta aquí un correo</p>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          Archivos .eml o .msg. El análisis se hace en tu equipo: el correo no
+          se envía a ningún servidor.
+        </p>
+      </section>
 
-      <form class="row" id="greet-form">
-        <input id="greet-input" placeholder="Enter a name..." />
-        <button type="submit">Greet</button>
-      </form>
-      <p id="greet-msg"></p>
+      <section id="resultado" class="mt-6" aria-live="polite"></section>
+
+      <footer
+        class="mt-10 border-t border-slate-200 pt-4 text-xs text-slate-500 dark:border-slate-800"
+      >
+        El resultado indica señales de riesgo y no garantiza que un correo sea
+        seguro. Nexa Inspector no es un antivirus.
+      </footer>
     </main>
   </body>
 </html>

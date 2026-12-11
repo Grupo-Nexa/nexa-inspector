@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "desktop",
+  "productName": "Nexa Inspector",
   "version": "0.1.0",
   "identifier": "net.gruponexa.inspector",
   "build": {
@@ -13,9 +13,9 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "desktop",
-        "width": 800,
-        "height": 600
+        "title": "Nexa Inspector",
+        "width": 900,
+        "height": 780
       }
     ],
     "security": {
