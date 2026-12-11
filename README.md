@@ -73,11 +73,16 @@ cargo run -p nexa-inspector -- --json samples/phishing-ejemplo.eml
 
 El JSON incluye `version_formato`, `veredicto.nivel` (`sin_senales`, `bajo`, `medio` o `alto`), la lista de `hallazgos` y los `enlaces` completos. Ten en cuenta que los enlaces completos pueden contener datos personales (por ejemplo, identificadores de baja de suscripción); trátalos con cuidado antes de compartir el resultado.
 
+## Aplicación de escritorio
+
+También hay una interfaz gráfica: sueltas un correo en la ventana (o lo eliges con un botón) y ves el veredicto, los motivos, los enlaces y los adjuntos. Tiene tema claro y oscuro, y sigue el de tu sistema. Por ahora se ejecuta desde el código; consulta [apps/desktop](apps/desktop/README.md).
+
 ## Estructura del proyecto
 
 - `crates/core`: motor de análisis (librería).
 - `crates/cli`: comando de terminal.
 - `samples/`: correos de ejemplo, ficticios, usados por las pruebas.
+- `apps/desktop`: aplicación de escritorio (Tauri).
 
 ## Pruebas
 
@@ -90,7 +95,7 @@ cargo test
 - Detección de adjuntos por su contenido real, no solo por su nombre.
 - Verificación propia de SPF, DKIM y DMARC mediante consultas DNS.
 - Soporte para archivos `.msg`.
-- Interfaz de escritorio para Windows, macOS y Linux.
+- Ejecutables descargables de la aplicación de escritorio para Windows, macOS y Linux.
 
 ## Licencia y autoría
 
