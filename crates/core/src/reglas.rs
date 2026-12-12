@@ -614,3 +614,263 @@ pub fn dominio_remitente_invalido(r: &Remitente) -> Option<Hallazgo> {
         None
     }
 }
+// ---------------------------------------------------------------------------
+// Marcas conocidas suplantadas y páginas alojadas en almacenamiento público
+// ---------------------------------------------------------------------------
+
+struct Marca {
+    // Nombres con los que la marca aparece en el nombre visible (sin acentos, en minúsculas).
+    nombres: &'static [&'static str],
+    // Nombres base de los dominios que sí le pertenecen (sin la terminación: "paypal", no "paypal.com").
+    dominios: &'static [&'static str],
+}
+
+const MARCAS: &[Marca] = &[
+    Marca { nombres: &["estafeta"], dominios: &["estafeta"] },
+    Marca { nombres: &["dhl"], dominios: &["dhl"] },
+    Marca { nombres: &["fedex", "fed ex"], dominios: &["fedex"] },
+    Marca { nombres: &["correos de mexico", "sepomex"], dominios: &["correosdemexico", "sepomex"] },
+    Marca { nombres: &["paquetexpress"], dominios: &["paquetexpress"] },
+    Marca { nombres: &["redpack"], dominios: &["redpack"] },
+    Marca { nombres: &["amazon"], dominios: &["amazon"] },
+    Marca {
+        nombres: &["mercado libre", "mercadolibre", "mercado pago", "mercadopago"],
+        dominios: &["mercadolibre", "mercadopago"],
+    },
+    Marca { nombres: &["paypal"], dominios: &["paypal"] },
+    Marca { nombres: &["netflix"], dominios: &["netflix"] },
+    Marca {
+        nombres: &["microsoft", "onedrive", "office 365"],
+        dominios: &["microsoft", "microsoftonline", "outlook", "live", "office", "office365", "onedrive", "sharepoint"],
+    },
+    Marca { nombres: &["apple", "icloud", "apple id"], dominios: &["apple", "icloud"] },
+    Marca { nombres: &["google", "gmail"], dominios: &["google", "gmail", "googlemail", "youtube"] },
+    Marca {
+        nombres: &["facebook", "instagram", "whatsapp"],
+        dominios: &["facebook", "facebookmail", "instagram", "whatsapp", "meta", "fb"],
+    },
+    Marca { nombres: &["banorte"], dominios: &["banorte"] },
+    Marca { nombres: &["bbva"], dominios: &["bbva"] },
+    Marca { nombres: &["santander"], dominios: &["santander"] },
+    Marca { nombres: &["banamex", "citibanamex"], dominios: &["banamex", "citibanamex", "citi"] },
+    Marca { nombres: &["hsbc"], dominios: &["hsbc"] },
+    Marca { nombres: &["scotiabank"], dominios: &["scotiabank"] },
+    Marca { nombres: &["sat", "servicio de administracion tributaria"], dominios: &["sat"] },
+    Marca { nombres: &["imss"], dominios: &["imss"] },
+    Marca { nombres: &["infonavit"], dominios: &["infonavit"] },
+    Marca { nombres: &["cfe"], dominios: &["cfe"] },
+    Marca { nombres: &["telmex"], dominios: &["telmex"] },
+    Marca { nombres: &["telcel"], dominios: &["telcel"] },
+];
+
+// Terminaciones con las que se acepta el nombre de una marca (paypal.com, estafeta.com.mx, sat.gob.mx...).
+const SUFIJOS_PERMITIDOS: &[&str] = &[
+    "com", "mx", "com.mx", "net", "org", "org.mx", "gob.mx", "edu.mx", "es", "us", "ca", "de", "fr",
+    "it", "uk", "co.uk", "com.ar", "com.br", "com.co", "com.pe", "cl",
+];
+
+fn sin_acentos(c: char) -> char {
+    match c {
+        'á' | 'à' | 'ä' | 'â' => 'a',
+        'é' | 'è' | 'ë' | 'ê' => 'e',
+        'í' | 'ì' | 'ï' | 'î' => 'i',
+        'ó' | 'ò' | 'ö' | 'ô' => 'o',
+        'ú' | 'ù' | 'ü' | 'û' => 'u',
+        'ñ' => 'n',
+        otro => otro,
+    }
+}
+
+// Convierte un texto en palabras separadas por un solo espacio y rodeadas de espacios,
+// para poder buscar palabras completas.
+fn palabras_normalizadas(texto: &str) -> String {
+    let limpio: String = texto
+        .to_lowercase()
+        .chars()
+        .map(sin_acentos)
+        .map(|c| if c.is_ascii_alphanumeric() { c } else { ' ' })
+        .collect();
+    format!(" {} ", limpio.split_whitespace().collect::<Vec<_>>().join(" "))
+}
+
+fn dominio_de_la_marca(dominio: &str, bases: &[&str]) -> bool {
+    let d = dominio.to_lowercase();
+    for base in bases {
+        for sufijo in SUFIJOS_PERMITIDOS {
+            let exacto = format!("{base}.{sufijo}");
+            if d == exacto || d.ends_with(&format!(".{exacto}")) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// El nombre visible dice ser una marca conocida, pero el correo sale de un dominio ajeno.
+pub fn marca_suplantada(r: &Remitente) -> Option<Hallazgo> {
+    let nombre = r.nombre.as_deref()?;
+    let direccion = r.direccion.as_deref()?;
+    let (_, dominio) = direccion.rsplit_once('@')?;
+    let dominio = dominio.to_lowercase();
+    let palabras = palabras_normalizadas(nombre);
+
+    for marca in MARCAS {
+        let aparece = marca
+            .nombres
+            .iter()
+            .any(|n| palabras.contains(&format!(" {n} ")));
+        if aparece && !dominio_de_la_marca(&dominio, marca.dominios) {
+            return Some(Hallazgo {
+                regla: "marca-suplantada",
+                puntos: 40,
+                detalle: format!(
+                    "El nombre visible \"{}\" corresponde a una marca conocida, pero el correo se envió desde \"{dominio}\", un dominio que no parece pertenecerle",
+                    nombre.trim()
+                ),
+            });
+        }
+    }
+    None
+}
+
+// Servicios donde cualquiera puede alojar páginas o archivos.
+const ALMACENAMIENTO_PUBLICO: &[&str] = &[
+    "storage.googleapis.com",
+    "storage.cloud.google.com",
+    "blob.core.windows.net",
+    "web.app",
+    "firebaseapp.com",
+    "pages.dev",
+    "workers.dev",
+    "github.io",
+    "netlify.app",
+    "vercel.app",
+    "glitch.me",
+    "herokuapp.com",
+    "onrender.com",
+    "r2.dev",
+    "digitaloceanspaces.com",
+    "backblazeb2.com",
+    "ipfs.io",
+];
+
+fn es_almacenamiento_publico(host: &str) -> bool {
+    let h = host.to_lowercase();
+    if ALMACENAMIENTO_PUBLICO
+        .iter()
+        .any(|s| h == *s || h.ends_with(&format!(".{s}")))
+    {
+        return true;
+    }
+    h.ends_with("amazonaws.com")
+        && (h.starts_with("s3.") || h.starts_with("s3-") || h.contains(".s3.") || h.contains(".s3-"))
+}
+
+fn ruta_de(url: &str) -> &str {
+    let sin_esquema = url.split("://").nth(1).unwrap_or(url);
+    let desde_ruta = match sin_esquema.find('/') {
+        Some(i) => &sin_esquema[i..],
+        None => "",
+    };
+    desde_ruta
+        .split(|c: char| matches!(c, '?' | '#'))
+        .next()
+        .unwrap_or("")
+}
+
+fn es_pagina_html(ruta: &str) -> bool {
+    let r = ruta.to_lowercase();
+    [".html", ".htm", ".xhtml", ".shtml"].iter().any(|e| r.ends_with(e))
+}
+
+/// Enlaces a páginas HTML alojadas en almacenamiento u hospedaje público: una forma habitual
+/// de esconder páginas de phishing detrás de un dominio de reputación impecable.
+pub fn enlaces_html_en_almacenamiento(urls: &[String]) -> Option<Hallazgo> {
+    let mut hosts: Vec<String> = Vec::new();
+    let mut total = 0;
+
+    for u in urls {
+        let host = host_de(u).to_lowercase();
+        if es_almacenamiento_publico(&host) && es_pagina_html(ruta_de(u)) {
+            total += 1;
+            if !hosts.contains(&host) {
+                hosts.push(host);
+            }
+        }
+    }
+
+    if total == 0 {
+        return None;
+    }
+
+    Some(Hallazgo {
+        regla: "enlace-html-en-almacenamiento",
+        puntos: 30,
+        detalle: format!(
+            "{total} enlace(s) llevan a páginas HTML alojadas en servicios de almacenamiento o hospedaje público ({}), un recurso habitual para esconder páginas de phishing detrás de un dominio confiable",
+            hosts.join(", ")
+        ),
+    })
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+
+    fn remitente(nombre: &str, direccion: &str) -> Remitente {
+        Remitente {
+            nombre: Some(nombre.to_string()),
+            direccion: Some(direccion.to_string()),
+        }
+    }
+
+    #[test]
+    fn una_marca_con_su_dominio_no_da_alarma() {
+        assert!(marca_suplantada(&remitente("Estafeta", "avisos@estafeta.com")).is_none());
+        assert!(
+            marca_suplantada(&remitente("Estafeta Mexicana", "no-reply@mail.estafeta.com.mx"))
+                .is_none()
+        );
+        assert!(
+            marca_suplantada(&remitente("Google Gemini", "google-gemini-noreply@google.com"))
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn una_marca_con_un_dominio_ajeno_da_alarma() {
+        assert!(
+            marca_suplantada(&remitente("'Estafeta ®'", "info@g1ksz6mc.ejemplo-falso.com.tr"))
+                .is_some()
+        );
+        assert!(
+            marca_suplantada(&remitente("PayPal Servicio", "soporte@paypal.ejemplo-falso.example"))
+                .is_some()
+        );
+        assert!(
+            marca_suplantada(&remitente("Estafeta", "info@estafeta.ejemplo-falso.example"))
+                .is_some()
+        );
+    }
+
+    #[test]
+    fn la_marca_se_busca_por_palabras_completas() {
+        assert!(marca_suplantada(&remitente("Satisfaction Survey", "encuesta@ejemplo.example")).is_none());
+        assert!(marca_suplantada(&remitente("Pineapple Tours", "hola@ejemplo.example")).is_none());
+    }
+
+    #[test]
+    fn solo_las_paginas_html_en_almacenamiento_dan_alarma() {
+        let pagina = vec!["https://storage.googleapis.com/bucket-ejemplo/pagina.html#abc".to_string()];
+        assert!(enlaces_html_en_almacenamiento(&pagina).is_some());
+
+        let s3 = vec!["https://mi-bucket.s3.amazonaws.com/index.html".to_string()];
+        assert!(enlaces_html_en_almacenamiento(&s3).is_some());
+
+        let imagen = vec!["https://storage.googleapis.com/bucket-ejemplo/logo.png".to_string()];
+        assert!(enlaces_html_en_almacenamiento(&imagen).is_none());
+
+        let propio = vec!["https://www.empresa.example/inicio.html".to_string()];
+        assert!(enlaces_html_en_almacenamiento(&propio).is_none());
+    }
+}

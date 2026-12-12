@@ -180,7 +180,10 @@ fn analizar_eml(contenido: &[u8], adjuntos_extra: Vec<String>) -> Result<Resumen
         .and_then(|m| m.address().map(str::to_string));
 
     if let Some(remitente) = &de {
+        // Si el dominio ya se hace pasar por el nombre, no se cuenta también la marca.
         if let Some(h) = reglas::dominio_parecido_al_nombre(remitente) {
+            hallazgos.push(h);
+        } else if let Some(h) = reglas::marca_suplantada(remitente) {
             hallazgos.push(h);
         }
         if let Some(h) = reglas::reply_to_distinto(remitente, reply_to.as_deref()) {
@@ -193,6 +196,9 @@ fn analizar_eml(contenido: &[u8], adjuntos_extra: Vec<String>) -> Result<Resumen
     if let Some(h) = reglas::enlaces_a_servicios_abiertos(&urls) {
         hallazgos.push(h);
     }
+    if let Some(h) = reglas::enlaces_html_en_almacenamiento(&urls) {
+        hallazgos.push(h);
+    }
 
     let mut adjuntos: Vec<String> = mensaje
         .attachments()
@@ -203,7 +209,7 @@ fn analizar_eml(contenido: &[u8], adjuntos_extra: Vec<String>) -> Result<Resumen
 
     let cabecera_auth = reglas::primera_authentication_results(contenido);
     hallazgos.extend(reglas::revisar_autenticacion(cabecera_auth.as_deref()));
-        if let Some(h) = reglas::autenticacion_ausente(cabecera_auth.as_deref()) {
+    if let Some(h) = reglas::autenticacion_ausente(cabecera_auth.as_deref()) {
         hallazgos.push(h);
     }
     if let Some(remitente) = &de {

@@ -26,6 +26,8 @@ Todo el análisis se hace en tu equipo: el correo no se envía a ningún servido
 | `enlace-servicio-abierto` | 20 | Enlace a un servicio donde cualquiera puede publicar contenido, o a un acortador que oculta el destino |
 | `autenticacion-ausente` | 25 | SPF, DKIM y DMARC aparecen como `none` a la vez |
 | `dominio-remitente-invalido` | 30 | El dominio del remitente no es válido (por ejemplo, una parte que empieza con guion) |
+| `marca-suplantada` | 40 | El nombre visible dice ser una marca conocida (paquetería, banco, gobierno, plataformas), pero el correo sale de un dominio que no es suyo |
+| `enlace-html-en-almacenamiento` | 30 | Enlace a una página HTML alojada en almacenamiento u hospedaje público (Google Cloud Storage, S3, Firebase...) |
 
 La puntuación final suma los puntos de las reglas que aplican, con un máximo de 100. Cada hallazgo incluye su explicación.
 
@@ -48,6 +50,8 @@ La puntuación se traduce a un veredicto. Los umbrales son una primera propuesta
 - **Pasar SPF, DKIM y DMARC no significa que un correo sea legítimo.** Solo indica que viene de quien dice venir. Un atacante puede enviar desde un dominio propio, o desde una cuenta o servidor comprometido, y pasar todas las verificaciones.
 - **No es un filtro de spam.** Nexa Inspector mide indicios de suplantación y de phishing. Un correo publicitario no deseado, pero auténtico, puede salir sin señales de riesgo.
 - **`autenticacion-ausente` puede marcar a remitentes legítimos pequeños** que nunca configuraron SPF, DKIM ni DMARC.
+- **La lista de marcas conocidas es corta** (hoy, sobre todo servicios y entidades de México) y puede marcar por error a un remitente legítimo cuyo dominio no esté en la lista. Un atacante que use una marca ausente de la lista no activa `marca-suplantada`.
+- **`enlace-html-en-almacenamiento` solo mira páginas `.html`.** Un phishing que aloje su trampa en otro tipo de archivo, o en un dominio propio, no lo activa.
 
 ## Uso
 

@@ -177,3 +177,20 @@ fn una_campana_de_phishing_completa_llega_a_riesgo_alto() {
     );
     assert_eq!(r.veredicto, Veredicto::Alto);
 }
+#[test]
+fn una_marca_suplantada_con_pagina_en_almacenamiento_llega_a_riesgo_alto() {
+    let r = analizar_muestra("marca-suplantada-ejemplo.eml");
+    assert_eq!(r.puntuacion, 70);
+    assert_eq!(
+        reglas(&r),
+        vec!["marca-suplantada", "enlace-html-en-almacenamiento"]
+    );
+    assert_eq!(r.veredicto, Veredicto::Alto);
+}
+
+#[test]
+fn una_marca_con_su_dominio_y_recursos_en_almacenamiento_no_da_alarmas() {
+    let r = analizar_muestra("marca-legitima-ejemplo.eml");
+    assert_eq!(r.puntuacion, 0);
+    assert!(r.hallazgos.is_empty());
+}

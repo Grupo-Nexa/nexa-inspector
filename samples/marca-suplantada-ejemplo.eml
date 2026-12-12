@@ -1,0 +1,14 @@
+Authentication-Results: mx.receptor.example;
+       dkim=pass header.i=@entregas-ejemplo.example header.s=sel1;
+       spf=pass smtp.mailfrom=info@aviso.entregas-ejemplo.example
+From: "Estafeta" <info@aviso.entregas-ejemplo.example>
+To: usuario@correo.example
+Subject: Tienes 1 paquete esperando entrega
+Date: Sat, 12 Dec 2026 10:00:00 -0600
+Message-ID: <wxy012@aviso.entregas-ejemplo.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Usa tu codigo para rastrear y retirar tu paquete:
+https://storage.googleapis.com/bucket-ejemplo/pagina-falsa.html#abc123
+https://storage.googleapis.com/bucket-ejemplo/otra-pagina.html#def456
