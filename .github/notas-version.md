@@ -8,11 +8,11 @@ Analiza correos sospechosos (`.eml` y `.msg`) en tu equipo, sin enviarlos a ning
 
 | Sistema | Archivo |
 |---|---|
-| macOS con chip Apple (M1 o posterior) | `nexa-inspector_0.1.0_macos-apple-silicon.dmg` |
-| macOS con procesador Intel | `nexa-inspector_0.1.0_macos-intel.dmg` |
-| Windows | `nexa-inspector_0.1.0_windows-x64.exe` |
-| Linux (Debian, Ubuntu) | `nexa-inspector_0.1.0_linux-x64.deb` |
-| Linux (Fedora) | `nexa-inspector_0.1.0_linux-x64.rpm` |
+| macOS con chip Apple (M1 o posterior) | `nexa-inspector_<versión>_macos-apple-silicon.dmg` |
+| macOS con procesador Intel | `nexa-inspector_<versión>_macos-intel.dmg` |
+| Windows | `nexa-inspector_<versión>_windows-x64.exe` |
+| Linux (Debian, Ubuntu) | `nexa-inspector_<versión>_linux-x64.deb` |
+| Linux (Fedora) | `nexa-inspector_<versión>_linux-x64.rpm` |
 
 Para saber qué Mac tienes: menú Apple, "Acerca de este Mac".
 
@@ -20,11 +20,11 @@ Para saber qué Mac tienes: menú Apple, "Acerca de este Mac".
 
 Esta primera versión no está firmada con certificados de pago, por eso macOS y Windows mostrarán un aviso la primera vez. No significa que el programa sea peligroso, pero es la razón por la que conviene verificar la descarga (ver abajo).
 
-**macOS.** Abre el `.dmg` y arrastra la app a Aplicaciones. Al abrirla, macOS dirá que no puede verificar al desarrollador. En macOS 15 o posterior, ve a Ajustes del Sistema, Privacidad y seguridad, y pulsa "Abrir de todos modos" junto al aviso de Nexa Inspector. En versiones anteriores también sirve hacer clic derecho sobre la app y elegir "Abrir".
+**macOS.** Abre el `.dmg` y arrastra la app a Aplicaciones. Al abrirla, macOS mostrará "No se abrió «Nexa Inspector»" porque Apple no puede verificar al desarrollador. Pulsa **"Listo"** (no pulses "Mover al basurero"). Luego ve a Ajustes del Sistema, Privacidad y seguridad, baja hasta el aviso de Nexa Inspector y pulsa "Abrir de todos modos". En versiones anteriores de macOS también sirve hacer clic derecho sobre la app y elegir "Abrir".
 
 **Windows.** Si aparece "Windows protegió su PC", pulsa "Más información" y luego "Ejecutar de todas formas".
 
-**Linux.** En Debian o Ubuntu: `sudo apt install ./nexa-inspector_0.1.0_linux-x64.deb`. En Fedora: `sudo dnf install ./nexa-inspector_0.1.0_linux-x64.rpm`.
+**Linux.** En Debian o Ubuntu: `sudo apt install ./nexa-inspector_<versión>_linux-x64.deb`. En Fedora: `sudo dnf install ./nexa-inspector_<versión>_linux-x64.rpm`.
 
 ## Verifica la descarga
 

@@ -80,14 +80,14 @@ dependencies = [
 
 [[package]]
 name = "nexa-inspector"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "nexa-inspector-core",
 ]
 
 [[package]]
 name = "nexa-inspector-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "mail-parser",
  "msg_parser",

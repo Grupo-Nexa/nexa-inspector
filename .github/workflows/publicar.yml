@@ -109,7 +109,7 @@ jobs:
           done
           ls -l "$destino"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: instaladores-${{ matrix.plataforma }}
           path: salida/*
@@ -125,7 +125,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: instaladores
           merge-multiple: true
@@ -141,8 +141,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          version="${GITHUB_REF_NAME#v}"
+          sed "s/<versión>/$version/g" .github/notas-version.md > notas-final.md
           gh release create "$GITHUB_REF_NAME" instaladores/* \
             --draft \
             --verify-tag \
             --title "Nexa Inspector $GITHUB_REF_NAME" \
-            --notes-file .github/notas-version.md
+            --notes-file notas-final.md
